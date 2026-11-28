@@ -310,7 +310,7 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 					g = G(col);
 					b = B(col);
 					l = rgb_to_luma(r, g, b);
-					// no luminance check needed because shape buffer should always be greyscale
+
 					u8 val = (l >> 6) & 0x03;
 					u8 shift = (py*2 + px)*2;
 					lutIndex |= (val << shift);
