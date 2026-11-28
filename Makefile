@@ -43,7 +43,7 @@ release:
 	@zip -rv donut-gamecube ./korbo-donut/
 	@echo
 	@rm -f temp.md
-	nano -L temp.md
+	micro -L temp.md
 	@printf "\n\nThe debug ELFs have no extra features other than debug info embedded into them." >> temp.md
 	gh release create v$(VERSION) -t v$(VERSION) donut-wii.zip donut-gamecube.zip donut-wii-debug.elf donut-gamecube-debug.elf -F temp.md
 	@rm -rf ./korbo-donut/ donut-wii-debug.elf donut-gamecube-debug.elf donut-wii.zip donut-gamecube.zip temp.md
