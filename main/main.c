@@ -151,8 +151,7 @@ int main(int argc, char **argv) {
 		GX_InitLightColor(&lobj, DONUT_LIGHT);
 		GX_InitLightDistAttn(&lobj, 0.5f, 0.5f, GX_DA_MEDIUM);
 		GX_LoadLightObj(&lobj,GX_LIGHT0);
-		GX_SetChanAmbColor(GX_COLOR0A0, donutOptions.renderingType ? DONUT_CLASSIC_AMBIENT : DONUT_AMBIENT);
-		GX_SetChanCtrl(GX_COLOR0A0, GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
+		GX_SetChanAmbColor(GX_COLOR0A0, DONUT_AMBIENT);
 
 		input_scan();
 		input_down(0, 0);

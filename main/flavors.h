@@ -30,7 +30,7 @@ typedef struct {
 	enum DonutTexture tex;
 } Donut;
 
-#define MAX_FLAVORS 37
+#define MAX_FLAVORS 36
 
 static const Donut flavors[MAX_FLAVORS] = {
 	{
@@ -290,14 +290,6 @@ static const Donut flavors[MAX_FLAVORS] = {
 		FUR
 	},
 	{
-		"Fur (Purple)",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{128, 64, 128, 255},
-		MAPPED,
-		FUR
-	},
-	{
 		"Fur (Gray)",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
@@ -309,7 +301,7 @@ static const Donut flavors[MAX_FLAVORS] = {
 		"Fur (Brown)",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
-		{128, 64, 0, 255},
+		{128, 64, 32, 255},
 		MAPPED,
 		FUR
 	},

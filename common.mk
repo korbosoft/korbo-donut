@@ -38,6 +38,43 @@ LDFLAGS		=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map
 #---------------------------------------------------------------------------------
 LIBDIRS	:= $(PORTLIBS)
 
+define png-optimize
+	errcount=0; \
+	rm -f "$(1)-tmp"; \
+	echo "file: '$(1)'"; \
+	echo ""; \
+	echo "step 1: oxipng"; \
+	oxipng -p "$(1)" -aqomax --strip all --scale16 || errcount=$$(($$errcount + 1)); \
+	echo ""; \
+	if [ "$$errcount" -eq "0" ]; then \
+		echo "step 2: pngquant"; \
+		pngquant "$(1)" --speed 1 -f --ext .png-tmp || errcount=$$(($$errcount + 1)); \
+		echo ""; \
+		if [ "$$errcount" -eq "0" ]; then \
+			echo "step 3: oxipng (again)"; \
+			oxipng -p "$(1)-tmp" -aqomax --strip all --scale16 || errcount=$$(($$errcount + 1)); \
+			echo ""; \
+		fi; \
+	fi; \
+	if [ "$$errcount" -eq "0" ] && [ -f "$(1)-tmp" ]; then \
+		size1=$$(wc -c < "$(1)-tmp" | tr -d ' '); \
+		size2=$$(wc -c < "$(1)" | tr -d ' '); \
+		diff=$$(($$size1 - $$size2)); \
+		awk "BEGIN {printf \"\n%+.2f%% ($$diff bytes) difference\n\n\", ($$diff / $$size2) * 100}"; \
+		if [ "$$size1" -ge "$$size2" ]; then \
+			echo "$(1)-tmp >= original file size, discarding..."; \
+			rm -f "$(1)-tmp"; \
+		else \
+			echo "$(1)-tmp is smaller!! replacing original :D"; \
+			mv -f "$(1)-tmp" "$(1)"; \
+		fi; \
+		echo ""; \
+	fi; \
+	if [ "$$errcount" -ne "0" ]; then \
+		echo "optimization failed for $(1)"; \
+	fi
+endef
+
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
 # rules for different file extensions
@@ -60,7 +97,8 @@ CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
 sFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.S)))
 
-RAW_PNGS	:=	$(foreach dir,$(DATA),$(wildcard $(dir)/*.png))
+RAW_PNGS	:=	$(foreach dir,$(DATA),$(wildcard $(CURDIR)/$(dir)/*.png))
+PNG_STAMPS	:=	$(patsubst $(CURDIR)/%.png,$(CURDIR)/$(BUILD)/png-stamps/%.png.stamp,$(RAW_PNGS))
 
 #---------------------------------------------------------------------------------
 # use CXX for linking C++ projects, CC for standard C
@@ -93,7 +131,12 @@ $(BUILD): optimize
 	@[ -d $@ ] || mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/common.mk
 
-optimize: $(RAW_PNGS)
+optimize: $(PNG_STAMPS)
+
+$(CURDIR)/$(BUILD)/png-stamps/%.png.stamp: $(CURDIR)/%.png
+	@mkdir -p "$(dir $@)"
+	@$(call png-optimize,$<)
+	@touch "$@"
 
 #---------------------------------------------------------------------------------
 else
@@ -107,48 +150,6 @@ $(OUTPUT).dol: $(OUTPUT).elf
 $(OUTPUT).elf: $(OFILES)
 
 -include $(DEPENDS)
-
-define png-optimize
-	@errcount=0; \
-	rm -f "$(1)-tmp"; \
-	echo "file: '$(1)'"; \
-	echo ""; \
-	echo "step 1: oxipng"; \
-	oxipng "$(1)" -aqomax --strip all --scale16 || errcount=$$(($$errcount + 1)); \
-	echo ""; \
-	if [ "$$errcount" -eq "0" ]; then \
-		echo "step 2: pngquant"; \
-		pngquant "$(1)" --speed 1 -f --ext .png-tmp || errcount=$$(($$errcount + 1)); \
-		echo ""; \
-		if [ "$$errcount" -eq "0" ]; then \
-			echo "step 3: oxipng (again)"; \
-			oxipng "$(1)-tmp" -aqomax --strip all --scale16 || errcount=$$(($$errcount + 1)); \
-			echo ""; \
-		fi; \
-	fi; \
-	if [ "$$errcount" -eq "0" ] && [ -f "$(1)-tmp" ]; then \
-		size1=$$(wc -c < "$(1)-tmp" | tr -d ' '); \
-		size2=$$(wc -c < "$(1)" | tr -d ' '); \
-		diff=$$(($$size1 - $$size2)); \
-		awk "BEGIN {printf \"\n%+.2f%% ($$diff bytes) difference\n\n\", ($$diff / $$size2) * 100}"; \
-		if [ "$$size1" -ge "$$size2" ]; then \
-			echo "$(1)-tmp >= original file size, discarding..."; \
-			rm -f "$(1)-tmp"; \
-		else \
-			echo "$(1)-tmp is smaller!! replacing original :D"; \
-			mv -f "$(1)-tmp" "$(1)"; \
-		fi; \
-		echo ""; \
-	fi; \
-	if [ "$$errcount" -ne "0" ]; then \
-		echo "optimization failed for $(1)"; \
-	fi
-endef
-
-%.png: FORCE
-	@$(call png-optimize,$@)
-
-FORCE:
 
 -include $(DEPSDIR)/*.d
 

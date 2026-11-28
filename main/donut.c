@@ -16,7 +16,6 @@ const unsigned char shapeLut[] = {
 	#embed "shapeLut.bin"
 };
 
-static GRRLIB_texImg *shapeBuffer;
 static GRRLIB_texImg *donutBuffer;
 
 typedef struct {
@@ -28,6 +27,30 @@ typedef struct {
 	f32 nrm1[3];
 	f32 tex1[2];
 } DonutModel;
+
+#include <gctypes.h>
+#include <math.h>
+
+static u16 srgb_to_lin[256];
+static u8  lin_to_srgb[4096];
+
+void init_luma_lut(void) {
+	u8 i = 0;
+	do {
+		f32 f = i / 255.0f;
+		f32 lin = (f <= 0.04045f) ? (f / 12.92f) : powf((f + 0.055f) / 1.055f, 2.4f);
+		srgb_to_lin[i] = (u16)(lin * 4095.0f + 0.5f);
+	} while (++i != 0);
+	for (u16 j = 0; j < 4096; j++) {
+		f32 lin = j / 4095.0f;
+		f32 srgb = (lin <= 0.0031308f) ? (lin * 12.92f) : (1.055f * powf(lin, 1.0f / 2.4f) - 0.055f);
+		lin_to_srgb[j] = (u8)(srgb * 255.0f + 0.5f);
+	}
+}
+
+static inline u8 rgb_to_luma(u8 r, u8 g, u8 b) {
+	return lin_to_srgb[(54 * srgb_to_lin[r] + 183 * srgb_to_lin[g] + 19 * srgb_to_lin[b]) >> 8];
+}
 
 static DonutModelOptions donutOptions;
 static DonutModel donutModel[DONUT_RINGS][DONUT_SIDES + 1];
@@ -125,13 +148,12 @@ static void draw_donut(DonutModelOptions newDonutOptions, bool filled) {
 }
 
 void donut_init(void) {
-	shapeBuffer = GRRLIB_CreateEmptyTexture(DONUT_WIDTH*2 + DONUT_WIDTH*2 % 4, DONUT_HEIGHT*4);
-	donutBuffer = GRRLIB_CreateEmptyTexture(DONUT_WIDTH + DONUT_WIDTH % 4, DONUT_HEIGHT + DONUT_HEIGHT % 4);
+	donutBuffer = GRRLIB_CreateEmptyTexture(DONUT_WIDTH*2 + DONUT_WIDTH*2 % 4, DONUT_HEIGHT*4);
+	init_luma_lut();
 	tex_init();
 }
 
 void donut_free(void) {
-	GRRLIB_FreeTexture(shapeBuffer);
 	GRRLIB_FreeTexture(donutBuffer);
 	tex_free();
 }
@@ -251,27 +273,14 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 	guMtxTransApply(normal, normal, 0.5f, 0.5f, 1.0f);
 	GX_LoadTexMtxImm(normal, GX_TEXMTX0, GX_MTX3x4);
 
-	set_tex(flavors[0], false);
-
-	if (renderingType)
-		GX_SetChanAmbColor(GX_COLOR0A0, DONUT_CLASSIC_AMBIENT);
+	set_tex(flavor, doSprinkles);
 
 	u32 vertex = RGBA(flavor.vertex.r, flavor.vertex.g, flavor.vertex.b, flavor.vertex.a);
 
+	GX_SetChanCtrl(GX_COLOR0A0, renderingType ? GX_DISABLE : GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
+
 	GX_SetViewport(0,0, DONUT_WIDTH*2, DONUT_HEIGHT*4, 0, 1);
 	GX_SetScissor(0,0, DONUT_WIDTH*2, DONUT_HEIGHT*4);
-
-	draw_donut((DonutModelOptions){DONUT_MINOR, DONUT_MAJOR, 0xFFFFFFFF}, true);
-
-	GRRLIB_Screen2Texture(0, 0, shapeBuffer, true);
-
-	if (renderingType)
-		GX_SetChanAmbColor(GX_COLOR0A0, DONUT_LIGHT);
-
-	GX_SetViewport(0,0, DONUT_WIDTH, DONUT_HEIGHT, 0, 1);
-	GX_SetScissor(0,0, DONUT_WIDTH, DONUT_HEIGHT);
-
-	set_tex(flavor, doSprinkles);
 
 	draw_donut((DonutModelOptions){DONUT_MINOR, DONUT_MAJOR, vertex}, true);
 
@@ -286,40 +295,50 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 	for(u8 j = 0; j < DONUT_HEIGHT; j++) {
 		for(u8 i = 0; i < DONUT_WIDTH; i++) {
 			u16 lutIndex = 0;
-			u16 l_avg = 0;
-			u32 col = GRRLIB_GetPixelFromtexImg(i, j, donutBuffer);
-			u8 r = R(col), g = G(col), b = B(col);
+			u16 l_avg = 0, r_avg = 0, g_avg = 0, b_avg = 0;
+			u32 col;
+			u8 r, g, b, l;
 
 			for(u8 py = 0; py < 4; py++) {
 				for(u8 px = 0; px < 2; px++) {
 					u8 img_x = (i*2) + px;
 					u8 img_y = (j*4) + py;
 
-					u32 shape = GRRLIB_GetPixelFromtexImg(img_x, img_y, shapeBuffer);
+					col = GRRLIB_GetPixelFromtexImg(img_x, img_y, donutBuffer);
 
-					u8 l = G(shape);
+					r = R(col);
+					g = G(col);
+					b = B(col);
+					l = rgb_to_luma(r, g, b);
 					// no luminance check needed because shape buffer should always be greyscale
 					u8 val = (l >> 6) & 0x03;
 					u8 shift = (py*2 + px)*2;
 					lutIndex |= (val << shift);
 
+					r_avg += r;
+					g_avg += g;
+					b_avg += b;
 					l_avg += l;
 				}
 			}
 			// average
 			l_avg >>= 7;
-			if (r | g | b) {
-				if ((last_r != r) || (last_g != g) || (last_b != b)) {
+			r_avg >>= 3;
+			g_avg >>= 3;
+			b_avg >>= 3;
+
+			if (r_avg | g_avg | b_avg) {
+				if ((last_r != r_avg) || (last_g != g_avg) || (last_b != b_avg)) {
 					ptr = stpcpy(ptr, "\x1b[38;2;");
-					ptr = u82Str(ptr, r);
+					ptr = u82Str(ptr, r_avg);
 					*ptr++ = ';';
-					ptr = u82Str(ptr, g);
+					ptr = u82Str(ptr, g_avg);
 					*ptr++ = ';';
-					ptr = u82Str(ptr, b);
+					ptr = u82Str(ptr, b_avg);
 					*ptr++ = 'm';
-					last_r = r;
-					last_g = g;
-					last_b = b;
+					last_r = r_avg;
+					last_g = g_avg;
+					last_b = b_avg;
 				}
 				if (renderingType) {
 					*ptr++ = ramp[l_avg];
