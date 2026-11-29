@@ -12,8 +12,26 @@
 #include "tex.h"
 #include "text.h"
 
-const unsigned char shapeLut[] = {
-	#embed "shapeLut.bin"
+#define ROW_LUT_ENTRIES 65536
+#define CHAR_SIG_STRIDE (4 * 2)
+
+const unsigned char shapeLut[4][ROW_LUT_ENTRIES] = {
+	{
+		#embed "shapeLut_0.bin"
+	},
+	{
+		#embed "shapeLut_1.bin"
+	},
+	{
+		#embed "shapeLut_2.bin"
+	},
+	{
+		#embed "shapeLut_3.bin"
+	},
+};
+
+const u8 charSig[128 * CHAR_SIG_STRIDE] = {
+	#embed "charSig.bin"
 };
 
 static GRRLIB_texImg *donutBuffer;
@@ -60,91 +78,91 @@ static void draw_donut(DonutModelOptions newDonutOptions, bool filled) {
 		(donutOptions.minor != newDonutOptions.minor) ||
 		(donutOptions.col != newDonutOptions.col)) {
 		const f32 ringDelta = 2.0 * M_PI / DONUT_RINGS;
-		const f32 sideDelta = 2.0 * M_PI / DONUT_SIDES;
+	const f32 sideDelta = 2.0 * M_PI / DONUT_SIDES;
 
-		f32 theta = 0.0f;
-		f32 cosTheta = 1.0f;
-		f32 sinTheta = 0.0f;
+	f32 theta = 0.0f;
+	f32 cosTheta = 1.0f;
+	f32 sinTheta = 0.0f;
 
-		donutOptions.major = newDonutOptions.major;
-		donutOptions.minor = newDonutOptions.minor;
-		donutOptions.col = newDonutOptions.col;
-		for (int i = 0; i < DONUT_RINGS; i++) {
-			const f32 theta1 = theta + ringDelta;
-			const f32 cosTheta1 = cosf(theta1);
-			const f32 sinTheta1 = sinf(theta1);
+	donutOptions.major = newDonutOptions.major;
+	donutOptions.minor = newDonutOptions.minor;
+	donutOptions.col = newDonutOptions.col;
+	for (int i = 0; i < DONUT_RINGS; i++) {
+		const f32 theta1 = theta + ringDelta;
+		const f32 cosTheta1 = cosf(theta1);
+		const f32 sinTheta1 = sinf(theta1);
 
-			const f32 u0 = (f32)i / DONUT_RINGS;
-			const f32 u1 = (f32)(i + 1) / DONUT_RINGS;
-			GX_Begin(filled ? GX_TRIANGLESTRIP : GX_LINESTRIP, GX_VTXFMT0, 2*(DONUT_SIDES + 1));
-			f32 phi = M_PI;
-			for (int j = 0; j <= DONUT_SIDES; j++) {
-				const f32 cosPhi = cosf(phi), sinPhi = sinf(phi);
-				const f32 dist = donutOptions.major + donutOptions.minor*cosPhi;
+		const f32 u0 = (f32)i / DONUT_RINGS;
+		const f32 u1 = (f32)(i + 1) / DONUT_RINGS;
+		GX_Begin(filled ? GX_TRIANGLESTRIP : GX_LINESTRIP, GX_VTXFMT0, 2*(DONUT_SIDES + 1));
+		f32 phi = M_PI;
+		for (int j = 0; j <= DONUT_SIDES; j++) {
+			const f32 cosPhi = cosf(phi), sinPhi = sinf(phi);
+			const f32 dist = donutOptions.major + donutOptions.minor*cosPhi;
 
-				const f32 v = (f32)j / DONUT_SIDES;
-				const f32 z = donutOptions.minor*sinPhi;
+			const f32 v = (f32)j / DONUT_SIDES;
+			const f32 z = donutOptions.minor*sinPhi;
 
-				GX_Position3f32(cosTheta1*dist, -sinTheta1*dist, z);
-				donutModel[i][j].pos1[0] = cosTheta1*dist;
-				donutModel[i][j].pos1[1] = -sinTheta1*dist;
-				donutModel[i][j].pos1[2] = z;
-				GX_Normal3f32(cosTheta1*cosPhi, -sinTheta1*cosPhi, sinPhi);
-				donutModel[i][j].nrm1[0] = cosTheta1*cosPhi;
-				donutModel[i][j].nrm1[1] = -sinTheta1*cosPhi;
-				donutModel[i][j].nrm1[2] = sinPhi;
-				GX_Color1u32(donutOptions.col);
-				GX_TexCoord2f32(u1, v);
-				donutModel[i][j].tex1[0] = u1;
-				donutModel[i][j].tex1[1] = v;
+			GX_Position3f32(cosTheta1*dist, -sinTheta1*dist, z);
+			donutModel[i][j].pos1[0] = cosTheta1*dist;
+			donutModel[i][j].pos1[1] = -sinTheta1*dist;
+			donutModel[i][j].pos1[2] = z;
+			GX_Normal3f32(cosTheta1*cosPhi, -sinTheta1*cosPhi, sinPhi);
+			donutModel[i][j].nrm1[0] = cosTheta1*cosPhi;
+			donutModel[i][j].nrm1[1] = -sinTheta1*cosPhi;
+			donutModel[i][j].nrm1[2] = sinPhi;
+			GX_Color1u32(donutOptions.col);
+			GX_TexCoord2f32(u1, v);
+			donutModel[i][j].tex1[0] = u1;
+			donutModel[i][j].tex1[1] = v;
 
-				GX_Position3f32(cosTheta*dist, -sinTheta*dist, z);
-				donutModel[i][j].pos0[0] = cosTheta*dist;
-				donutModel[i][j].pos0[1] = -sinTheta*dist;
-				donutModel[i][j].pos0[2] = z;
-				GX_Normal3f32(cosTheta*cosPhi, -sinTheta*cosPhi, sinPhi);
-				donutModel[i][j].nrm0[0] = cosTheta*cosPhi;
-				donutModel[i][j].nrm0[1] = -sinTheta*cosPhi;
-				donutModel[i][j].nrm0[2] = sinPhi;
-				GX_Color1u32(donutOptions.col);
-				GX_TexCoord2f32(u0, v);
-				donutModel[i][j].tex0[0] = u0;
-				donutModel[i][j].tex0[1] = v;
-				phi += sideDelta;
-			}
-			GX_End();
-
-			cosTheta = cosTheta1;
-			sinTheta = sinTheta1;
-			theta = theta1;
+			GX_Position3f32(cosTheta*dist, -sinTheta*dist, z);
+			donutModel[i][j].pos0[0] = cosTheta*dist;
+			donutModel[i][j].pos0[1] = -sinTheta*dist;
+			donutModel[i][j].pos0[2] = z;
+			GX_Normal3f32(cosTheta*cosPhi, -sinTheta*cosPhi, sinPhi);
+			donutModel[i][j].nrm0[0] = cosTheta*cosPhi;
+			donutModel[i][j].nrm0[1] = -sinTheta*cosPhi;
+			donutModel[i][j].nrm0[2] = sinPhi;
+			GX_Color1u32(donutOptions.col);
+			GX_TexCoord2f32(u0, v);
+			donutModel[i][j].tex0[0] = u0;
+			donutModel[i][j].tex0[1] = v;
+			phi += sideDelta;
 		}
-	} else {
-		for (int i = 0; i < DONUT_RINGS; i++) {
-			GX_Begin(filled ? GX_TRIANGLESTRIP : GX_LINESTRIP, GX_VTXFMT0, 2*(DONUT_SIDES + 1));
-			for (int j = 0; j <= DONUT_SIDES; j++) {
-				GX_Position3f32(donutModel[i][j].pos1[0],
-								donutModel[i][j].pos1[1],
-								donutModel[i][j].pos1[2]);
-				GX_Normal3f32(donutModel[i][j].nrm1[0],
-							  donutModel[i][j].nrm1[1],
-							  donutModel[i][j].nrm1[2]);
-				GX_Color1u32(donutOptions.col);
-				GX_TexCoord2f32(donutModel[i][j].tex1[0],
-								donutModel[i][j].tex1[1]);
+		GX_End();
 
-				GX_Position3f32(donutModel[i][j].pos0[0],
-								donutModel[i][j].pos0[1],
-								donutModel[i][j].pos0[2]);
-				GX_Normal3f32(donutModel[i][j].nrm0[0],
-							  donutModel[i][j].nrm0[1],
-							  donutModel[i][j].nrm0[2]);
-				GX_Color1u32(donutOptions.col);
-				GX_TexCoord2f32(donutModel[i][j].tex0[0],
-								donutModel[i][j].tex0[1]);
-			}
-			GX_End();
-		}
+		cosTheta = cosTheta1;
+		sinTheta = sinTheta1;
+		theta = theta1;
 	}
+		} else {
+			for (int i = 0; i < DONUT_RINGS; i++) {
+				GX_Begin(filled ? GX_TRIANGLESTRIP : GX_LINESTRIP, GX_VTXFMT0, 2*(DONUT_SIDES + 1));
+				for (int j = 0; j <= DONUT_SIDES; j++) {
+					GX_Position3f32(donutModel[i][j].pos1[0],
+									donutModel[i][j].pos1[1],
+					 donutModel[i][j].pos1[2]);
+					GX_Normal3f32(donutModel[i][j].nrm1[0],
+								  donutModel[i][j].nrm1[1],
+				   donutModel[i][j].nrm1[2]);
+					GX_Color1u32(donutOptions.col);
+					GX_TexCoord2f32(donutModel[i][j].tex1[0],
+									donutModel[i][j].tex1[1]);
+
+					GX_Position3f32(donutModel[i][j].pos0[0],
+									donutModel[i][j].pos0[1],
+					 donutModel[i][j].pos0[2]);
+					GX_Normal3f32(donutModel[i][j].nrm0[0],
+								  donutModel[i][j].nrm0[1],
+				   donutModel[i][j].nrm0[2]);
+					GX_Color1u32(donutOptions.col);
+					GX_TexCoord2f32(donutModel[i][j].tex0[0],
+									donutModel[i][j].tex0[1]);
+				}
+				GX_End();
+			}
+		}
 }
 
 void donut_init(void) {
@@ -187,7 +205,7 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 	if (norm_x > 1.0f) norm_x = 1.0f; else if (norm_x < -1.0f) norm_x = -1.0f;
 	if (norm_y > 1.0f) norm_y = 1.0f; else if (norm_y < -1.0f) norm_y = -1.0f;
 
-#ifdef HW_RVL
+	#ifdef HW_RVL
 	expansion_t exp;
 	WPAD_Expansion(0, &exp);
 
@@ -206,7 +224,7 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 			c_direction_x = sinf(exp.classic.rjs.ang * (M_PI / 180.0f)) * c_magnitude;
 		}
 	}
-#endif
+	#endif
 
 	if (manual && !last_manual) {
 		guMtxIdentity(base_orientation);
@@ -294,7 +312,8 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 	bool nonSpaceCharsPrinted = false;
 	for(u8 j = 0; j < DONUT_HEIGHT; j++) {
 		for(u8 i = 0; i < DONUT_WIDTH; i++) {
-			u16 lutIndex = 0;
+			u16 rowKey[4] = {0, 0, 0, 0};
+			u8 block_l[4][2] = {{0}};
 			u16 l_avg = 0, r_avg = 0, g_avg = 0, b_avg = 0;
 			u32 col;
 			u8 r, g, b, l;
@@ -311,15 +330,14 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 					b = B(col);
 					l = rgb_to_luma(r, g, b);
 
-					u8 val = (l >> 6) & 0x03;
-					u8 shift = (py*2 + px)*2;
-					lutIndex |= (val << shift);
+					block_l[py][px] = l;
 
 					r_avg += r;
 					g_avg += g;
 					b_avg += b;
 					l_avg += l;
 				}
+				rowKey[py] = ((u16)block_l[py][0] << 8) | (u16)block_l[py][1];
 			}
 			// average
 			l_avg >>= 7;
@@ -343,7 +361,33 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 				if (renderingType) {
 					*ptr++ = ramp[l_avg];
 				} else {
-					*ptr++ = shapeLut[lutIndex];
+					u8 candidates[4];
+					for (u8 py = 0; py < 4; py++) {
+						candidates[py] = shapeLut[py][rowKey[py]];
+					}
+
+					u8 best_char = candidates[0];
+					u32 min_err = 0xFFFFFFFF;
+
+					for (u8 c = 0; c < 4; c++) {
+						u8 ch = candidates[c];
+						u32 err = 0;
+
+						for (u8 py = 0; py < 4; py++) {
+							for (u8 px = 0; px < 2; px++) {
+								u32 idx = ((u32)ch * CHAR_SIG_STRIDE) + ((u32)py * 2u) + (u32)px;
+								int diff = (int)block_l[py][px] - (int)charSig[idx];
+								err += (u32)(diff * diff);
+							}
+						}
+
+						if (err < min_err) {
+							min_err = err;
+							best_char = ch;
+						}
+					}
+
+					*ptr++ = best_char;
 				}
 				nonSpaceCharsPrinted = true;
 			} else {

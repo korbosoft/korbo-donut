@@ -9,6 +9,7 @@ CHAR_HEIGHT = 16
 BYTES_PER_CHAR = CHAR_HEIGHT
 CHARS_PER_ROW = 16
 
+
 def parse_c_header(header_path):
 	with open(header_path, 'r', encoding='cp437', errors='ignore') as f:
 		content = f.read()
@@ -31,6 +32,7 @@ def parse_c_header(header_path):
 	byte_data = bytes(int(val, 16) for val in hex_values)
 
 	return array_name, byte_data
+
 
 def font_to_png(header_path, png_path):
 	array_name, font_bytes = parse_c_header(header_path)
@@ -66,12 +68,14 @@ def font_to_png(header_path, png_path):
 	img.save(png_path)
 	print(f"Successfully exported {total_chars} glyphs from '{array_name}' into '{png_path}' ({img_width}x{img_height})")
 
+
 def cp437(b: int) -> str:
     if 0 <= b <= 31:
         return f"^{chr(b + 64)}"
 
     else:
         return bytes([b]).decode('cp437')
+
 
 def png_to_font(png_path, header_path, array_name="donut_font_8x16"):
 	try:
@@ -119,10 +123,12 @@ def png_to_font(png_path, header_path, array_name="donut_font_8x16"):
 	with open(header_path, 'w', encoding='cp437') as f:
 		f.write("\n".join(output_lines) + "\n")
 
+
 def print_usage():
 	print("Usage:")
 	print("font_converter.py to-png <input.h> <output.png>")
 	print("font_converter.py to-header <input.png> <output.h> [array_name]")
+
 
 if __name__ == "__main__":
 	if len(sys.argv) < 4:
