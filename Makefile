@@ -1,6 +1,6 @@
 .PHONY: clean gba gamecube wii
 
-VERSION	:= 8.8.0
+VERSION	:= 8.9.0
 
 CURDIR = $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
