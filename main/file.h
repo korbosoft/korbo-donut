@@ -1,5 +1,4 @@
-#ifndef FILE_H
-#define FILE_H
+#pragma once
 
 #include <stdio.h>
 #include <fnmatch.h>
@@ -18,5 +17,3 @@ extern int file_find(FileList *list, const char *path, const char *pattern, cons
 extern FILE *file_open(const char *filename, const char *mode);
 extern int file_close(FILE *stream);
 extern bool file_exists(const char *filename);
-
-#endif

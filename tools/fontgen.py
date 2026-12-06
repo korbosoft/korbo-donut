@@ -92,6 +92,8 @@ def png_to_font(png_path, header_path, array_name="donut_font_8x16"):
 
 	pixels = img.load()
 	output_lines = [
+		"#pragma once",
+		"",
 		"// generated with tools/fontgen.py",
 		f"unsigned char {array_name}[] = {{"
 	]
@@ -126,8 +128,8 @@ def png_to_font(png_path, header_path, array_name="donut_font_8x16"):
 
 def print_usage():
 	print("Usage:")
-	print("font_converter.py to-png <input.h> <output.png>")
-	print("font_converter.py to-header <input.png> <output.h> [array_name]")
+	print("fontgen.py to-png <input.h> <output.png>")
+	print("fontgen.py to-header <input.png> <output.h> [array_name]")
 
 
 if __name__ == "__main__":

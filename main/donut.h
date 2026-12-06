@@ -1,5 +1,4 @@
-#ifndef DONUT_H
-#define DONUT_H
+#pragma once
 
 #include "flavors.h"
 #include "colors.h"
@@ -34,5 +33,3 @@ typedef struct {
 extern void donut_init(void);
 extern void donut_free(void);
 extern void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, bool doSprinkles);
-
-#endif

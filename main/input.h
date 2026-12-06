@@ -1,5 +1,4 @@
-#ifndef INPUT_H
-#define INPUT_H
+#pragma once
 
 #define DEADZONE (f32)0.20f
 
@@ -38,5 +37,3 @@ extern void input_init(void);
 extern void input_scan(void);
 
 extern void input_down(u8 wii, u8 gamecube);
-
-#endif

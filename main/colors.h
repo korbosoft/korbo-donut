@@ -1,7 +1,8 @@
+#pragma once
+
 // liy colors
 
-#ifndef COLORS_H
-#define COLORS_H
+#include <ogc/gx.h>
 
 static const GXColor LC_WHITE  = {255, 255, 255, 255}; //"liy color"
 static const GXColor LC_RED    = {255, 0,   0,   255};
@@ -51,5 +52,3 @@ static inline GXColor colorMul(GXColor a, GXColor b) {
 
 	return (GXColor){(u8)ar, (u8)ag, (u8)ab, (u8)aa};
 }
-
-#endif

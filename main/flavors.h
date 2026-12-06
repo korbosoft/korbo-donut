@@ -1,5 +1,6 @@
-#ifndef FLAVORS_H
-#define FLAVORS_H
+#pragma once
+
+#include <ogc/gx.h>
 
 enum DonutSpecial {
 	MAPPED,
@@ -322,5 +323,3 @@ static const Donut flavors[MAX_FLAVORS] = {
 		LOGO
 	}
 };
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef TUI_H
-#define TUI_H
+#pragma once
 
 #include <gccore.h>
 #include "donut.h"
@@ -37,5 +36,3 @@ extern MenuResult handle_general_menu_buttons(Menu *currentMenu, u8 *selected);
 extern void render_info_menu(Menu *currentMenu, char *splash);
 extern void render_general_menu(Menu menuType, u8 selected);
 extern void render_options_menu(u8 selected);
-
-#endif

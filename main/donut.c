@@ -1,10 +1,3 @@
-#include <gccore.h>
-#include <math.h>
-#include <grrlib.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include "colors.h"
 #include "donut.h"
 #include "grrproxy.h"
 #include "input.h"

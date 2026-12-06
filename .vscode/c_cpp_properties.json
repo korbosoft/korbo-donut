@@ -6,11 +6,8 @@
                 "${workspaceFolder}/**",
                 "${env:DEVKITPRO}/libogc/include",
                 "${env:DEVKITPRO}/portlibs/wii/include",
+                "${env:DEVKITPRO}/portlibs/gamecube/include",
                 "${env:DEVKITPRO}/portlibs/ppc/include"
-            ],
-            "defines": [
-                "GEKKO",
-                "HW_RVL"
             ],
             "compilerPath": "${env:DEVKITPRO}/devkitPPC/bin/powerpc-eabi-gcc",
             "cStandard": "c23",

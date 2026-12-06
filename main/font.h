@@ -1,3 +1,5 @@
+#pragma once
+
 // generated with tools/fontgen.py
 unsigned char donut_font_8x16[] = {
 

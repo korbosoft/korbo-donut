@@ -1,5 +1,6 @@
-#ifndef GRRPROXY_H
-#define GRRPROXY_H
+#pragma once
+
+#include <ogc/gu.h>
 
 extern Mtx view;
 
@@ -14,5 +15,3 @@ extern void PROXY_Camera3dSettings(f32 posx, f32 posy, f32 posz,
 // extern void PROXY_ObjectViewRotate(f32 angx, f32 angy, f32 angz, bool local);
 // extern void PROXY_ObjectViewTrans(f32 posx, f32 posy, f32 posz);
 // extern void PROXY_ObjectViewEnd(void);
-
-#endif

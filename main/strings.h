@@ -1,5 +1,4 @@
-#ifndef STRINGS_H
-#define STRINGS_H
+#pragma once
 
 #define STRING_DONUT_ERROR \
 "\x1b[3;22H"  "                                    " \
@@ -30,5 +29,3 @@
 #endif
 
 #define STRING_PRESSB "    Press B to go back."
-
-#endif
