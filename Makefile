@@ -32,6 +32,7 @@ release:
 	$(CURDIR)/genmeta.sh $(VERSION) > meta.xml
 	@echo
 	@echo Zipping release
+	@rm -rf ./korbo-donut
 	@mkdir -p ./korbo-donut/music
 	@cp boot.dol meta.xml icon.png ./korbo-donut/
 	@cp boot.elf donut-wii-debug.elf
