@@ -31,7 +31,7 @@ static bool is_title_empty(const char *title) {
 	return isAllSpaces;
 }
 
-void music_play(char *filename) {
+void music_play(const char *filename) {
 	FILE *f = nullptr;
 	if (filename)
 		f = file_open(filename, "rb");
@@ -66,16 +66,12 @@ void music_init(char *title_display) {
 	title_pointer = title_display;
 
 	list = create_file_list();
-
 	file_find(list, "music/", "*", FNM_PATHNAME);
 
 	GRRMOD_Init(SYS_GetSoundMode()); // check for mono
 
-	if (list->filenames) {
-		if (list->filenames[0]) {
-			music_play(list->filenames[0]);
-		} else { music_play(nullptr); }
-	} else { music_play(nullptr); }
+	const char *first_track = (list && list->filenames) ? list->filenames[0] : nullptr;
+	music_play(first_track);
 }
 
 void music_tick() {

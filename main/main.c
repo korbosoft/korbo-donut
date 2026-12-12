@@ -72,7 +72,6 @@ int main(int argc, char **argv) {
 	consoleSetFont(nullptr, &(ConsoleFont){(u8*)donut_font_8x16, 0, 256});
 	//SYS_STDIO_Report(true);
 	VIDEO_SetNextFramebuffer(displayXfb);
-
 	// setup our projection matrix
 	// f32 aspect = VIDEO_GetAspectRatio();
 // #ifndef HW_RVL

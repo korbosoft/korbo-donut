@@ -1,15 +1,19 @@
 #include "file.h"
 
 #include <dvm.h>
+#include <dirent.h>
+#include <fnmatch.h>
+#include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <dirent.h>
 
 int dvmInitResult;
 
 FileList* create_file_list(void) {
 	FileList *list = malloc(sizeof(FileList));
 	if (!list) return nullptr;
+
 	list->capacity = 16;
 	list->count = 0;
 	list->filenames = malloc(list->capacity * sizeof(char *));
@@ -26,21 +30,32 @@ static int sort_files(const void *a, const void *b) {
 	return strcmp(str1, str2);
 }
 
-void add_file_to_list(FileList *list, const char *filename) {
+static bool append_filename(FileList *list, const char *filename) {
+	if (!list || !filename) return false;
+
 	if (list->count >= list->capacity) {
-		size_t new_capacity = list->capacity * 2;
+		size_t new_capacity = list->capacity ? list->capacity * 2 : 16;
 		char **temp = realloc(list->filenames, new_capacity * sizeof(char *));
-		if (!temp) return;
+		if (!temp) return false;
 		list->filenames = temp;
 		list->capacity = new_capacity;
 	}
-	list->filenames[list->count] = strdup(filename);
+
+	char *copy = strdup(filename);
+	if (!copy) return false;
+
+	list->filenames[list->count] = copy;
 	list->count++;
+	return true;
+}
+
+void add_file_to_list(FileList *list, const char *filename) {
+	(void)append_filename(list, filename);
 }
 
 void free_file_list(FileList *list) {
 	if (!list) return;
-	for (int i = 0; i < list->count; i++) {
+	for (size_t i = 0; i < list->count; i++) {
 		free(list->filenames[i]);
 	}
 	free(list->filenames);
@@ -53,8 +68,19 @@ void file_init(void) {
 
 int file_find(FileList *list, const char *path, const char *pattern, const int flags) {
 	int count = 0;
+	if (!list || !path || !pattern) return 0;
+
 	if (dvmInitResult) {
-		DIR *dir = opendir(path);
+		char clean_path[512];
+		size_t path_len = strlen(path);
+		if (path_len == 0 || path_len >= sizeof(clean_path)) return 0;
+
+		memcpy(clean_path, path, path_len + 1);
+		while (path_len > 1 && clean_path[path_len - 1] == '/') {
+			clean_path[--path_len] = '\0';
+		}
+
+		DIR *dir = opendir(clean_path);
 		if (dir != nullptr) {
 			struct dirent *entry;
 			while ((entry = readdir(dir)) != nullptr) {
@@ -63,13 +89,19 @@ int file_find(FileList *list, const char *path, const char *pattern, const int f
 						continue;
 
 					char full_path[512];
-					int written = snprintf(full_path, sizeof(full_path), "%s/%s", path, entry->d_name);
+					int written;
+					if (strcmp(clean_path, "/") == 0) {
+						written = snprintf(full_path, sizeof(full_path), "/%s", entry->d_name);
+					} else {
+						written = snprintf(full_path, sizeof(full_path), "%s/%s", clean_path, entry->d_name);
+					}
 					if (written < 0 || (size_t)written >= sizeof(full_path)) {
 						continue;
 					}
 
-					add_file_to_list(list, full_path);
-					count++;
+					if (append_filename(list, full_path)) {
+						count++;
+					}
 				}
 			}
 			closedir(dir);
