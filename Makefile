@@ -37,7 +37,7 @@ release:
 	@cp boot.elf donut-wii-debug.elf
 	@zip -rv donut-wii ./korbo-donut/
 	@rm -rf ./korbo-donut
-	@mkdir -p ./korbo-donut
+	@mkdir -p ./korbo-donut/music
 	@cp default.dol opening.bnr ./korbo-donut/
 	@cp default.elf donut-gamecube-debug.elf
 	@zip -rv donut-gamecube ./korbo-donut/
