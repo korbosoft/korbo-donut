@@ -1,0 +1,35 @@
+# Maintainer: Extrems <extrems@extremscorner.org>
+
+_pkgname=libxmp
+pkgname="ppc-${_pkgname}"
+pkgver=4.7.4
+pkgrel=2
+pkgdesc='A library that renders module files to PCM data.'
+arch=('any')
+url='https://github.com/libxmp/libxmp'
+license=('MIT')
+groups=('ppc-portlibs')
+depends=('devkitPPC')
+makedepends=('cmake' )
+options=(!strip libtool staticlibs)
+source=("${url}/archive/refs/tags/${_pkgname}-${pkgver}.tar.gz")
+noextract=("${_pkgname}-${pkgver}.tar.gz")
+sha256sums=('f2a5a36d60b384e00b1b06240f8ad1faa981f5952dd99a58cfe7a72df97401f8')
+
+prepare() {
+	tar -xf "${_pkgname}-${pkgver}.tar.gz" --one-top-level --strip-components=1
+}
+
+build() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	source "${DEVKITPRO}/ppcvars.sh"
+	powerpc-eabi-cmake -B build -DBUILD_LITE=ON -DBUILD_SHARED=OFF -DCMAKE_INSTALL_PREFIX="${PORTLIBS_PREFIX}"
+	cmake --build build
+}
+
+package() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	source "${DEVKITPRO}/ppcvars.sh"
+	DESTDIR="${pkgdir}" cmake --install build
+	install -Dm 644 docs/COPYING -t "${pkgdir}${PORTLIBS_PREFIX}/licenses/${pkgname}"
+}
