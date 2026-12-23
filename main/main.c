@@ -90,30 +90,28 @@ int main(int argc, char **argv) {
 
 	donut_init();
 
-	#define SPLASH_COUNT 14
+	#define SPLASH_COUNT 12
 
 	const char *splashMessages[SPLASH_COUNT] = {
 		[0] = "Also try DS Donut!",
-		[1] = "Also try 3DS Donut!",
-		[2] = "Also try Lily Skate!",
-		[3] = "Better than Wii Donut!",
-		[4] = "(\"Doughnut\" if you're british)",
-		[5] = "Korbo loves you <3",
-		[6] = "Did you know you can change the music?",
-		[7] = "GBA Donut: Gone but not forgotten </3",
-		[8] = "You best not forget The Bob Incident.",
-		[9] = "so there's this series called HLVRAI and it",
-		[10] = "You LOVE Shit River. You LOVE it.",
-		[11] = "The most over-engineered Wii/GC homebrew!",
-		[12] = "As seen on Jiga Tech!",
-		[13] = "BlueSheep was here!"
+		[1] = "Also try Lily Skate!",
+		[2] = "Better than Wii Donut!",
+		[3] = "(\"Doughnut\" if you're british)",
+		[4] = "Korbo loves you <3",
+		[5] = "GBA Donut: Gone but not forgotten </3",
+		[6] = "You best not forget The Bob Incident.",
+		[7] = "so there's this series called HLVRAI and it",
+		[8] = "You LOVE Shit River. YOU LOVE IT.",
+		[9] = "The most over-engineered Wii/GC homebrew!",
+		[10] = "As seen on Jiga Tech!",
+		[11] = "BlueSheep was here!"
 	};
 
 	const char *eggSplashMessages[4] = {
 		[0] = "oh man please to help i am not good with co", // ooer
 		[1] = "Hop on Hell Diver!", // banana cookie pie
 		[2] = "Something something echolalia!", // timcord
-		// TODO: "how do I leave", "i can smell you pronouns"
+		// TODO: "how do I leave" for timcord
 		[3] = "Sponsored by Dickass Auto!" // wiilink
 	};
 
@@ -151,6 +149,7 @@ int main(int argc, char **argv) {
 		GX_InitLightDistAttn(&lobj, 0.5f, 0.5f, GX_DA_MEDIUM);
 		GX_LoadLightObj(&lobj,GX_LIGHT0);
 		GX_SetChanAmbColor(GX_COLOR0A0, DONUT_AMBIENT);
+		GX_SetChanCtrl(GX_COLOR0A0, GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_SIGNED, GX_AF_NONE);
 
 		input_scan();
 		input_down(0, 0);
@@ -200,6 +199,8 @@ int main(int argc, char **argv) {
 					selected = menuSettings[MAIN].defaultItem;
 				} else if (BUTTON_A) {
 					donutOptions.manual = !donutOptions.manual;
+				} else if (BUTTON_B) {
+					music_pause();
 				}
 				break;
 			case OPTIONS:

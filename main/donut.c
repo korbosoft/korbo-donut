@@ -288,8 +288,6 @@ void render_frame(f32 A, f32 B, Donut flavor, bool renderingType, bool manual, b
 
 	u32 vertex = RGBA(flavor.vertex.r, flavor.vertex.g, flavor.vertex.b, flavor.vertex.a);
 
-	GX_SetChanCtrl(GX_COLOR0A0, renderingType ? GX_DISABLE : GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
-
 	GX_SetViewport(0,0, DONUT_WIDTH*2, DONUT_HEIGHT*4, 0, 1);
 	GX_SetScissor(0,0, DONUT_WIDTH*2, DONUT_HEIGHT*4);
 

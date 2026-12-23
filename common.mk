@@ -27,7 +27,7 @@ INCLUDES	:=
 #---------------------------------------------------------------------------------
 # options for code generation
 #---------------------------------------------------------------------------------
-CFLAGS		=	-std=gnu23 -g -O3 -fexec-charset=CP437 -Wall -DVERSION=\"$(VERSION)\" $(MACHDEP) $(INCLUDE) --embed-dir=$(CURDIR)/../$(DATA)
+CFLAGS		=	-std=gnu23 -g -O2 -fexec-charset=CP437 -Wall -DVERSION=\"$(VERSION)\" $(MACHDEP) $(INCLUDE) --embed-dir=$(CURDIR)/../$(DATA)
 CXXFLAGS	=	$(CFLAGS)
 
 LDFLAGS		=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map

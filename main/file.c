@@ -136,3 +136,9 @@ bool file_exists(const char *filename) {
 	}
 	return false;
 }
+
+const char *file_basename(const char *path) {
+	if (!path) return "";
+	const char *slash = strrchr(path, '/');
+	return slash ? slash + 1 : path;
+}

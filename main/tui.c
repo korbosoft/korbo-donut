@@ -5,6 +5,7 @@
 #include <gccore.h>
 
 #include "tui.h"
+#include "music.h"
 #include "text.h"
 #include "strings.h"
 #include "input.h"
@@ -27,15 +28,22 @@ DonutOptions donutOptions;
 static bool *toggleVar = nullptr;
 
 MenuSettings menuSettings[MENU_COUNT] = {
-	{0, 0, NOMENU}, // NOMENU (here for spacing)
-	{3, 1, NOMENU}, // MAIN
-	{3, 1, MAIN}, // OPTIONS
+	{0, 0, NOMENU},	 // NOMENU (here for spacing)
+	{4, 1, NOMENU},	 // MAIN
+	{4, 1, MAIN},	 // OPTIONS
 	{7, 1, OPTIONS}, // FLAVORS
 	{2, 1, OPTIONS}, // TOGGLE
-	{4, 4, MAIN}, // GREETZ
+	{7, 1, MAIN},	 // MUSIC
+	{4, 4, MAIN}	 // GREETZ
 };
 
 typedef void (*MenuActionFn)(Menu *currentMenu, u8 *selected);
+
+static u8 playlist_visible_count(void) {
+	u8 itemCount = menuSettings[MUSIC].itemCount;
+	if (!playlist || playlist->count <= 0) return 0;
+	return (playlist->count < itemCount) ? (u8)playlist->count : itemCount;
+}
 
 static void select_default(u8 currentMenu, u8 *selected) {
 	prevSelected = *selected;
@@ -56,19 +64,49 @@ static void select_flavor(u8 *selected) {
 		scroll = 0;
 		*selected = target;
 	} else {
-		scroll = target - itemCount;
+		u8 maxScroll = (MAX_FLAVORS > itemCount) ? (u8)(MAX_FLAVORS - itemCount) : 0;
+		u8 desired = (u8)(target - itemCount);
+		scroll = (desired > maxScroll) ? maxScroll : desired;
 		*selected = itemCount;
 	}
 }
 
-static void restore_selection(u8 *selected) { *selected = prevSelected; }
+static void select_song(u8 *selected) {
+	prevSelected = *selected;
+	u8 itemCount = menuSettings[MUSIC].itemCount;
+
+	if (!playlist || playlist->count <= 0) {
+		scroll = 0;
+		*selected = 1;
+		return;
+	}
+
+	int idx = donutOptions.songIndex;
+	if (idx < 0) idx = 0;
+	if (idx >= playlist->count) idx = playlist->count - 1;
+
+	u8 target = (u8)(idx + 1);
+	if (target <= itemCount) {
+		scroll = 0;
+		*selected = target;
+	} else {
+		u8 maxScroll = (u8)(playlist->count - itemCount);
+		u8 desired = (u8)(target - itemCount);
+		scroll = (desired > maxScroll) ? maxScroll : desired;
+		*selected = itemCount;
+	}
+}
+
+static void restore_selection(u8 *selected) {
+	*selected = prevSelected ? prevSelected : 1;
+}
 
 static void common_back(Menu *currentMenu, u8 *selected) {
 	Menu prevMenu = menuSettings[*currentMenu].prevMenu;
 	if (prevMenu != NOMENU) {
 		restore_selection(selected);
 	} else {
-		*selected = menuSettings[prevMenu].defaultItem;
+		*selected = menuSettings[NOMENU].defaultItem;
 	}
 	*currentMenu = prevMenu;
 }
@@ -76,6 +114,11 @@ static void common_back(Menu *currentMenu, u8 *selected) {
 static void main_options(Menu *currentMenu, u8 *selected) {
 	*currentMenu = OPTIONS;
 	select_default(*currentMenu, selected);
+}
+
+static void main_music(Menu *currentMenu, u8 *selected) {
+	*currentMenu = MUSIC;
+	select_song(selected);
 }
 
 static void main_greetz(Menu *currentMenu, u8 *selected) {
@@ -104,21 +147,46 @@ static void toggle_off(Menu *currentMenu, u8 *selected) {
 	*toggleVar = false;
 	common_back(currentMenu, selected);
 }
+
 static void toggle_on(Menu *currentMenu, u8 *selected) {
 	*toggleVar = true;
 	common_back(currentMenu, selected);
 }
 
-static void main_exit(Menu *currentMenu, u8 *selected) { ret.exit = true; }
+static void main_exit(Menu *currentMenu, u8 *selected) {
+	(void)currentMenu;
+	(void)selected;
+	ret.exit = true;
+}
 
-static void greetz_wiilink(Menu *currentMenu, u8 *selected) { ret.wiilink = true; }
-static void greetz_ooer(Menu *currentMenu, u8 *selected) { ret.ooer = true; }
-static void greetz_timcord(Menu *currentMenu, u8 *selected) { ret.tim = true; }
-static void greetz_bcp(Menu *currentMenu, u8 *selected) { ret.bcp = true; }
+static void greetz_wiilink(Menu *currentMenu, u8 *selected) {
+	(void)currentMenu;
+	(void)selected;
+	ret.wiilink = true;
+}
+
+static void greetz_ooer(Menu *currentMenu, u8 *selected) {
+	(void)currentMenu;
+	(void)selected;
+	ret.ooer = true;
+}
+
+static void greetz_timcord(Menu *currentMenu, u8 *selected) {
+	(void)currentMenu;
+	(void)selected;
+	ret.tim = true;
+}
+
+static void greetz_bcp(Menu *currentMenu, u8 *selected) {
+	(void)currentMenu;
+	(void)selected;
+	ret.bcp = true;
+}
 
 static const MenuActionFn menu_actions[MENU_COUNT][ITEMS_MAX] = {
 	[MAIN] = {
 		main_options,
+		main_music,
 		main_greetz,
 		main_exit
 	},
@@ -140,13 +208,27 @@ static const MenuActionFn menu_actions[MENU_COUNT][ITEMS_MAX] = {
 };
 
 static void handle_flavor_select(u8 *selected) {
-	if ((*selected > 0) && (*selected - 1 + scroll <= MAX_FLAVORS))
+	if ((*selected > 0) && (*selected - 1 + scroll < MAX_FLAVORS))
 		donutOptions.flavor = *selected - 1 + scroll;
 }
 
+static void handle_playlist_select(u8 *selected) {
+	if (!playlist || playlist->count <= 0 || *selected == 0) return;
+	int idx = (int)(*selected - 1 + scroll);
+	if (idx >= 0 && idx < playlist->count) {
+		donutOptions.songIndex = idx;
+		music_play(playlist->filenames[idx]);
+	}
+}
+
 static void handle_menu_specific_buttons(Menu *currentMenu, u8 *selected) {
-	if (*currentMenu < MENU_COUNT && *selected - 1 < ITEMS_MAX) {
+	if (*currentMenu < MENU_COUNT && *selected > 0 && (*selected - 1) < ITEMS_MAX) {
 		if (*currentMenu == FLAVORS) {
+			common_back(currentMenu, selected);
+			return;
+		}
+		if (*currentMenu == MUSIC) {
+			handle_playlist_select(selected);
 			common_back(currentMenu, selected);
 			return;
 		}
@@ -169,41 +251,67 @@ MenuResult handle_general_menu_buttons(Menu *currentMenu, u8 *selected) {
 	if (BUTTON_UP) {
 		if (*selected > 1) {
 			(*selected)--;
+		} else if (*currentMenu == FLAVORS) {
+			u8 visible = (MAX_FLAVORS < itemCount) ? MAX_FLAVORS : itemCount;
+			if (scroll > 0) {
+				scroll--;
+				*selected = 1;
+			} else {
+				scroll = (MAX_FLAVORS > visible) ? (u8)(MAX_FLAVORS - visible) : 0;
+				*selected = visible ? visible : 1;
+			}
+		} else if (*currentMenu == MUSIC) {
+			u8 visible = playlist_visible_count();
+			if (visible == 0) {
+				scroll = 0;
+				*selected = 1;
+			} else if (scroll > 0) {
+				scroll--;
+				*selected = 1;
+			} else {
+				scroll = (playlist->count > visible) ? (u8)(playlist->count - visible) : 0;
+				*selected = visible;
+			}
 		} else {
-			if (*currentMenu == FLAVORS) {
-				u8 itemCount = menuSettings[FLAVORS].itemCount;
-
-				if (*selected + scroll > 1) {
-					*selected = 1;
-					if (scroll > 0) scroll--;
-				} else {
-					*selected = itemCount;
-					scroll = MAX_FLAVORS - itemCount;
-				}
-			} else *selected = itemCount;
+			*selected = itemCount;
 		}
 	} else if (BUTTON_DOWN) {
-		if (*selected < itemCount) {
-			(*selected)++;
-		} else {
-			if (*currentMenu == FLAVORS) {
-				u8 itemCount = menuSettings[FLAVORS].itemCount;
+		u8 maxVisible = itemCount;
+		if (*currentMenu == FLAVORS && MAX_FLAVORS < itemCount) {
+			maxVisible = MAX_FLAVORS;
+		} else if (*currentMenu == MUSIC) {
+			maxVisible = playlist_visible_count();
+		}
 
-				if (*selected + scroll < MAX_FLAVORS) {
-					*selected = itemCount;
-					if (scroll <= MAX_FLAVORS - itemCount - 1) scroll++;
-				} else {
-					*selected = 1;
-					scroll = 0;
-				}
-			} else *selected = 1;
+		if (maxVisible == 0) {
+			scroll = 0;
+			*selected = 1;
+		} else if (*selected < maxVisible) {
+			(*selected)++;
+		} else if (*currentMenu == FLAVORS) {
+			if (scroll + maxVisible < MAX_FLAVORS) {
+				scroll++;
+				*selected = maxVisible;
+			} else {
+				scroll = 0;
+				*selected = 1;
+			}
+		} else if (*currentMenu == MUSIC) {
+			if (scroll + maxVisible < (u8)playlist->count) {
+				scroll++;
+				*selected = maxVisible;
+			} else {
+				scroll = 0;
+				*selected = 1;
+			}
+		} else {
+			*selected = 1;
 		}
 	} else if (BUTTON_A) {
 		if (*currentMenu == FLAVORS) {
 			handle_flavor_select(selected);
 		}
 		handle_menu_specific_buttons(currentMenu, selected);
-
 	} else if (BUTTON_B) {
 		common_back(currentMenu, selected);
 	}
@@ -234,6 +342,7 @@ static char *menu_greetz[] = {
 
 static char *menu_main[] = {
 	"Options",
+	"Music",
 	"Greetings",
 	"Exit"
 };
@@ -309,13 +418,56 @@ void render_toggle_menu(u8 selected) {
 	startY = (28 - height) / 2;
 	draw_tui_window(startX, startY, width, height, title);
 	for (u8 i = 0; i < 2; i++) {
-		if (i == selected - 1) {
+		if (selected > 0 && i == selected - 1) {
 			COLOR_SELECTED();
 		} else {
 			COLOR_TEXT();
 		}
 		gotoxy(startX + 2, startY + 2 + i);
 		print(menu_toggle[i]);
+	}
+	RESET_COLOR();
+}
+
+void render_playlist_menu(u8 selected) {
+	u8 startX, startY, width, height;
+	u32 itemCount = menuSettings[MUSIC].itemCount;
+
+	width = 34;
+	height = 12;
+
+	startX = (78 - width) / 2;
+	startY = (28 - height) / 2;
+	draw_tui_window(startX, startY, width, height, "Playlist");
+
+	if (!playlist || playlist->count <= 0) {
+		COLOR_TEXT();
+		gotoxy(startX + 2, startY + 3);
+		print("No tracks found.");
+		RESET_COLOR();
+		return;
+	}
+
+	u8 visible = playlist_visible_count();
+	for (u8 i = scroll; i < scroll + visible; i++) {
+		if (i >= playlist->count) break;
+		if (selected > 0 && i == (selected - 1 + scroll)) {
+			COLOR_SELECTED();
+		} else {
+			COLOR_TEXT();
+		}
+		gotoxy(startX + 2, startY + 3 + i - scroll);
+		print(playlist->filenames[i] ? file_basename(playlist->filenames[i]) : "filename is <null>???");
+	}
+
+	COLOR_TEXT();
+	if (scroll > 0) {
+		gotoxy(startX + 2, startY + 2);
+		print("\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9");
+	}
+	if (scroll + itemCount < (u8)playlist->count) {
+		gotoxy(startX + 2, startY + height - 2);
+		print("\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa");
 	}
 	RESET_COLOR();
 }
@@ -330,9 +482,10 @@ void render_flavor_menu(u8 selected) {
 	startX = (78 - width) / 2;
 	startY = (28 - height) / 2;
 	draw_tui_window(startX, startY, width, height, "Flavors");
-	for (u8 i = scroll; i < itemCount + scroll; i++) {
+	u8 visible = (MAX_FLAVORS < itemCount) ? MAX_FLAVORS : itemCount;
+	for (u8 i = scroll; i < scroll + visible; i++) {
 		if (i >= MAX_FLAVORS) break;
-		if (i == (selected - 1 + scroll)) {
+		if (selected > 0 && i == (selected - 1 + scroll)) {
 			COLOR_SELECTED();
 		} else {
 			COLOR_TEXT();
@@ -379,6 +532,10 @@ void render_general_menu(Menu menuType, u8 selected) {
 			render_options_menu(0);
 			render_flavor_menu(selected);
 			break;
+		case MUSIC:
+			render_options_menu(0);
+			render_playlist_menu(selected);
+			break;
 		case TOGGLE:
 			render_options_menu(0);
 			render_toggle_menu(selected);
@@ -397,7 +554,7 @@ void render_general_menu(Menu menuType, u8 selected) {
 		startY = (28 - height) / 2;
 		draw_tui_window(startX, startY, width, height, title);
 		for (u8 i = 0; i < itemCount; i++) {
-			if (i == selected - 1) {
+			if (selected > 0 && i == selected - 1) {
 				COLOR_SELECTED();
 			} else {
 				COLOR_TEXT();
@@ -410,14 +567,14 @@ void render_general_menu(Menu menuType, u8 selected) {
 }
 
 void render_options_menu(u8 selected) {
-	draw_tui_window(1, 22, 78, 6, "Options");
+	draw_tui_window(1, 21, 78, 7, "Options");
 	for (u8 i = 0; i < 3; i++) {
-		if (i == selected - 1) {
+		if (selected > 0 && i == selected - 1) {
 			COLOR_SELECTED();
 		} else {
 			COLOR_TEXT();
 		}
-		gotoxy(3, 24 + i);
+		gotoxy(3, 23 + i);
 		print(menu_options[i]);
 		switch (i) {
 			case 0:

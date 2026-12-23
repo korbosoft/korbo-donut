@@ -7,16 +7,15 @@
 
 #include "music.h"
 
-#include "file.h"
 #include "text.h"
 
 const unsigned char music[] = {
 	#embed "music.it"
 };
 
-static bool paused = false;
+// static bool paused = false;
 static u8 *module = nullptr;
-static FileList *list = nullptr;
+FileList *playlist = nullptr;
 static char *title_pointer;
 static int currentSong = 0;
 
@@ -65,24 +64,23 @@ void music_play(const char *filename) {
 void music_init(char *title_display) {
 	title_pointer = title_display;
 
-	list = create_file_list();
-	file_find(list, "music/", "*", FNM_PATHNAME);
+	playlist = create_file_list();
+	file_find(playlist, "music/", "*", FNM_PATHNAME);
 
 	GRRMOD_Init(SYS_GetSoundMode()); // check for mono
 
-	const char *first_track = (list && list->filenames) ? list->filenames[0] : nullptr;
-	music_play(first_track);
+	music_play((playlist && playlist->filenames) ? playlist->filenames[0] : nullptr);
 }
 
-void music_tick() {
+void music_tick(void) {
 	if (GRRMOD_GetLoopCount() > 0) {
 		if (currentSong != -1) {
-			if (list) {
-				if (++currentSong >= list->count)
+			if (playlist) {
+				if (++currentSong >= playlist->count)
 					currentSong = 0;
-				if (list->filenames) {
-					if (list->filenames[0])
-						music_play(list->filenames[currentSong]);
+				if (playlist->filenames) {
+					if (playlist->filenames[0])
+						music_play(playlist->filenames[currentSong]);
 				}
 			}
 		}
@@ -92,12 +90,10 @@ void music_tick() {
 void music_free(void) {
 	if (module)
 		free(module);
+	free_file_list(playlist);
 	GRRMOD_End();
 }
 
-void music_pause(const bool pause) {
-	if (pause != paused) {
-		GRRMOD_Pause();
-		paused = !paused;
-	}
+inline void music_pause(void) {
+	GRRMOD_Pause();
 }

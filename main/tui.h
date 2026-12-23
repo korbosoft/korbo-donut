@@ -4,13 +4,14 @@
 #include "donut.h"
 
 typedef enum {
-	// NOMENU has to technically be a menu... for annoying reasons
-	NOMENU,
+	NOMENU = 0,
 	MAIN,
 	OPTIONS,
 	FLAVORS,
 	TOGGLE,
+	MUSIC,
 	GREETZ,
+	MENU_COUNT
 } Menu;
 
 typedef struct {
@@ -27,7 +28,6 @@ typedef struct {
 	Menu prevMenu;
 } MenuSettings;
 
-#define MENU_COUNT 6
 #define ITEMS_MAX 9
 
 extern DonutOptions donutOptions;

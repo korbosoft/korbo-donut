@@ -28,6 +28,7 @@ typedef struct {
 	bool renderingType;
 	bool manual;
 	bool doSprinkles;
+	u32 songIndex;
 } DonutOptions;
 
 extern void donut_init(void);
