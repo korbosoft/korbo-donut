@@ -17,7 +17,7 @@
 #define COLOR_SELECTED()	RESET_COLOR(); print("\x1b[7;93;44m")
 #define COLOR_TEXT()		RESET_COLOR(); print("\x1b[0;97;44m")
 #define COLOR_TITLE()		RESET_COLOR(); print("\x1b[4;97;44m")
-#define COLOR_SPLASH()		RESET_COLOR(); print("\x1b[0;93;44m")
+#define COLOR_HIGHLIGHT()		RESET_COLOR(); print("\x1b[0;93;44m")
 
 #define STRING_ONOFF(B)		(B) ? "On" : "Off"
 
@@ -387,7 +387,7 @@ static void draw_tui_window(u8 startX, u8 startY, u8 width, u8 height, const cha
 void render_info_menu(Menu *currentMenu, char *splash) {
 	draw_tui_window(1, 22, 78, 6, "Korbo's Donut Shop v"VERSION" :3");
 	gotoxy(34, 23);
-	COLOR_SPLASH();
+	COLOR_HIGHLIGHT();
 	print(splash);
 	COLOR_TEXT();
 	for (u8 i = 0; i < 3; i++) {
@@ -444,30 +444,30 @@ void render_playlist_menu(u8 selected) {
 		COLOR_TEXT();
 		gotoxy(startX + 2, startY + 3);
 		print("No tracks found.");
-		RESET_COLOR();
-		return;
-	}
-
-	u8 visible = playlist_visible_count();
-	for (u8 i = scroll; i < scroll + visible; i++) {
-		if (i >= playlist->count) break;
-		if (selected > 0 && i == (selected - 1 + scroll)) {
-			COLOR_SELECTED();
-		} else {
-			COLOR_TEXT();
+	} else {
+		u8 visible = playlist_visible_count();
+		for (u8 i = scroll; i < scroll + visible; i++) {
+			if (i >= playlist->count) break;
+			if (selected > 0 && i == (selected - 1 + scroll)) {
+				COLOR_SELECTED();
+			} else if (i == donutOptions.songIndex) {
+				COLOR_HIGHLIGHT();
+			} else {
+				COLOR_TEXT();
+			}
+			gotoxy(startX + 2, startY + 3 + i - scroll);
+			print(playlist->filenames[i] ? file_basename(playlist->filenames[i]) : "filename is null???");
 		}
-		gotoxy(startX + 2, startY + 3 + i - scroll);
-		print(playlist->filenames[i] ? file_basename(playlist->filenames[i]) : "filename is <null>???");
-	}
 
-	COLOR_TEXT();
-	if (scroll > 0) {
-		gotoxy(startX + 2, startY + 2);
-		print("\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9");
-	}
-	if (scroll + itemCount < (u8)playlist->count) {
-		gotoxy(startX + 2, startY + height - 2);
-		print("\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa");
+		COLOR_TEXT();
+		if (scroll > 0) {
+			gotoxy(startX + 2, startY + 2);
+			print("\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9\xf9");
+		}
+		if (scroll + itemCount < (u8)playlist->count) {
+			gotoxy(startX + 2, startY + height - 2);
+			print("\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa\xfa");
+		}
 	}
 	RESET_COLOR();
 }
