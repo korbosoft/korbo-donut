@@ -16,12 +16,13 @@ enum DonutTexture {
 	METAL,
 	SPONGE,
 	LSPONGE,
-	JSPONGE,
+	BSPONGE,
 	HOLO,
 	FUR,
 	FLASH,
 	LOGO,
-	CUSTOM
+	SLUDGE,
+	SOCCER
 };
 
 typedef struct {
@@ -33,7 +34,7 @@ typedef struct {
 	enum DonutTexture tex;
 } Donut;
 
-#define MAX_FLAVORS 60
+#define MAX_FLAVORS 53
 
 static const Donut flavors[MAX_FLAVORS] = {
 	{
@@ -173,7 +174,7 @@ static const Donut flavors[MAX_FLAVORS] = {
 		NOTEXTURE
 	},
 	{
-		"blueassberry",
+		"Blueassberry",
 		{0, 0, 255, 255},
 		{255, 187, 98, 255},
 		{255, 255, 255, 255},
@@ -191,6 +192,14 @@ static const Donut flavors[MAX_FLAVORS] = {
 	{
 		"Pistachio",
 		{156, 255, 110, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Brus. Sprout",
+		{36, 117, 32, 255},
 		{255, 187, 98, 255},
 		{255, 255, 255, 255},
 		FROSTED,
@@ -277,7 +286,7 @@ static const Donut flavors[MAX_FLAVORS] = {
 		METAL
 	},
 	{
-		"valinine day",
+		"Lovey",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 0, 255, 255},
@@ -325,12 +334,12 @@ static const Donut flavors[MAX_FLAVORS] = {
 		LSPONGE
 	},
 	{
-		"bloop Sponge",
+		"Blue Sponge",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		MAPPED,
-		JSPONGE
+		BSPONGE
 	},
 	{
 		"Holographic",
@@ -342,7 +351,7 @@ static const Donut flavors[MAX_FLAVORS] = {
 	},
 	{
 		"evil",
-		{255, 0, 0, 255},
+		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 0, 0, 255},
 		REFLECTIVE,
@@ -437,76 +446,19 @@ static const Donut flavors[MAX_FLAVORS] = {
 		LOGO
 	},
 	{
-		"B. Brome",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		REFLECTIVE,
-		CUSTOM
-	},
-	{
 		"The Sludge",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		MAPPED,
-		CUSTOM
+		SLUDGE
 	},
 	{
-		"Shredded DVD",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{167, 189, 201, 255},
-		MAPPED,
-		CUSTOM
-	},
-	{
-		"BruselSprout",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{36, 117, 32, 255},
-		MAPPED,
-		NOTEXTURE
-	},
-	{
-		"Wii Blue",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{0, 162, 255, 255},
-		MAPPED,
-		NOTEXTURE
-	},
-	{
-		"Soccer Ball",
+		"Soccer",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		MAPPED,
-		NOTEXTURE
-	},
-	{
-		"Basketball",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		MAPPED,
-		NOTEXTURE
-	},
-	{
-		"Baseball",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		MAPPED,
-		NOTEXTURE
-	},
-	{
-		"Tennisball",
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		{255, 255, 255, 255},
-		MAPPED,
-		NOTEXTURE
+		SOCCER
 	}
-
 };

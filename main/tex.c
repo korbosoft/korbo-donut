@@ -35,12 +35,24 @@ const unsigned char lSpongePng[] = {
 	#embed "lSponge.png"
 };
 
+const unsigned char bSpongePng[] = {
+	#embed "bSponge.png"
+};
+
 const unsigned char logoPng[] = {
 	#embed "logo.png"
 };
 
 const unsigned char sprinklesPng[] = {
 	#embed "sprinkles.png"
+};
+
+const unsigned char sludgePng[] = {
+	#embed "sludge.png"
+};
+
+const unsigned char soccerPng[] = {
+	#embed "soccer.png"
 };
 
 GRRLIB_texImg *whitePixel;
@@ -53,9 +65,12 @@ GRRLIB_texImg *flashTex;
 GRRLIB_texImg *tintedMetalTex;
 GRRLIB_texImg *spongeTex;
 GRRLIB_texImg *lSpongeTex;
+GRRLIB_texImg *bSpongeTex;
 GRRLIB_texImg *holoTex;
 GRRLIB_texImg *logoTex;
 GRRLIB_texImg *sprinklesTex;
+GRRLIB_texImg *sludgeTex;
+GRRLIB_texImg *soccerTex;
 
 GXTexObj sprinklesTexObj;
 
@@ -101,6 +116,9 @@ void set_tex(Donut flavor, bool doSprinkles) {
 			case LSPONGE:
 				mainTex = lSpongeTex;
 				break;
+			case BSPONGE:
+				mainTex = bSpongeTex;
+				break;
 			case HOLO:
 				mainTex = holoTex;
 				break;
@@ -112,6 +130,12 @@ void set_tex(Donut flavor, bool doSprinkles) {
 				break;
 			case LOGO:
 				mainTex = logoTex;
+				break;
+			case SLUDGE:
+				mainTex = sludgeTex;
+				break;
+			case SOCCER:
+				mainTex = soccerTex;
 				break;
 			default:
 				mainTex = whitePixel;
@@ -284,11 +308,14 @@ void tex_init(void) {
 	tintedMetalTex = genTintedMetalTex();
 	spongeTex = GRRLIB_LoadTexturePNG(spongePng);
 	lSpongeTex = GRRLIB_LoadTexturePNG(lSpongePng);
+	bSpongeTex = GRRLIB_LoadTexturePNG(bSpongePng);
 	holoTex = genHoloTex(256, 256);
 	sprinklesTex = GRRLIB_LoadTexturePNG(sprinklesPng);
 	furTex = GRRLIB_LoadTexturePNG(furPng);
 	flashTex = GRRLIB_LoadTexturePNG(flashPng);
 	logoTex = GRRLIB_LoadTexturePNG(logoPng);
+	sludgeTex = GRRLIB_LoadTexturePNG(sludgePng);
+	soccerTex = GRRLIB_LoadTexturePNG(soccerPng);
 }
 
 void tex_free(void) {
@@ -302,9 +329,12 @@ void tex_free(void) {
 	GRRLIB_FreeTexture(tintedMetalTex);
 	GRRLIB_FreeTexture(spongeTex);
 	GRRLIB_FreeTexture(lSpongeTex);
+	GRRLIB_FreeTexture(bSpongeTex);
 	GRRLIB_FreeTexture(holoTex);
 	GRRLIB_FreeTexture(sprinklesTex);
 	GRRLIB_FreeTexture(furTex);
 	GRRLIB_FreeTexture(flashTex);
 	GRRLIB_FreeTexture(logoTex);
+	GRRLIB_FreeTexture(sludgeTex);
+	GRRLIB_FreeTexture(soccerTex);
 }

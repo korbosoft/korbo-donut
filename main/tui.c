@@ -30,7 +30,7 @@ static bool *toggleVar = nullptr;
 MenuSettings menuSettings[MENU_COUNT] = {
 	{0, 0, NOMENU},	 // NOMENU (here for spacing)
 	{4, 1, NOMENU},	 // MAIN
-	{4, 1, MAIN},	 // OPTIONS
+	{3, 1, MAIN},	 // OPTIONS
 	{7, 1, OPTIONS}, // FLAVORS
 	{2, 1, OPTIONS}, // TOGGLE
 	{7, 1, MAIN},	 // MUSIC
@@ -533,7 +533,6 @@ void render_general_menu(Menu menuType, u8 selected) {
 			render_flavor_menu(selected);
 			break;
 		case MUSIC:
-			render_options_menu(0);
 			render_playlist_menu(selected);
 			break;
 		case TOGGLE:
