@@ -16,10 +16,12 @@ enum DonutTexture {
 	METAL,
 	SPONGE,
 	LSPONGE,
+	JSPONGE,
 	HOLO,
 	FUR,
 	FLASH,
-	LOGO
+	LOGO,
+	CUSTOM
 };
 
 typedef struct {
@@ -31,7 +33,7 @@ typedef struct {
 	enum DonutTexture tex;
 } Donut;
 
-#define MAX_FLAVORS 36
+#define MAX_FLAVORS 60
 
 static const Donut flavors[MAX_FLAVORS] = {
 	{
@@ -59,11 +61,27 @@ static const Donut flavors[MAX_FLAVORS] = {
 		NOTEXTURE
 	},
 	{
+		"Double Choco",
+		{112, 58, 42, 255},
+		{255, 187, 98, 255},
+		{112, 58, 42, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
 		"Magenta",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 0, 255, 255},
 		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Pn Butter",
+		{181, 122, 72, 255},
+		{206, 137, 55, 255},
+		{255, 255, 255, 255},
+		FROSTED,
 		NOTEXTURE
 	},
 	{
@@ -77,6 +95,46 @@ static const Donut flavors[MAX_FLAVORS] = {
 	{
 		"Strawberry",
 		{255, 113, 107, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Apple",
+		{245, 225, 144, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Cherry",
+		{255, 107, 117, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Raspberry",
+		{145, 19, 105, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Mint Choco",
+		{102, 237, 199, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"Vanilla",
+		{255, 239, 176, 255},
 		{255, 187, 98, 255},
 		{255, 255, 255, 255},
 		FROSTED,
@@ -99,8 +157,24 @@ static const Donut flavors[MAX_FLAVORS] = {
 		NOTEXTURE
 	},
 	{
+		"Taco Store",
+		{1, 146, 135, 255},
+		{206, 137, 55, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
 		"Blueberry",
 		{105, 110, 255, 255},
+		{255, 187, 98, 255},
+		{255, 255, 255, 255},
+		FROSTED,
+		NOTEXTURE
+	},
+	{
+		"blueassberry",
+		{0, 0, 255, 255},
 		{255, 187, 98, 255},
 		{255, 255, 255, 255},
 		FROSTED,
@@ -131,6 +205,14 @@ static const Donut flavors[MAX_FLAVORS] = {
 		NOTEXTURE
 	},
 	{
+		"Ponk",
+		{230, 21, 76, 255},
+		{255, 255, 255, 255},
+		{230, 21, 76, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
 		"Glazed",
 		{255, 226, 187, 255},
 		{255, 187, 98, 255},
@@ -143,6 +225,14 @@ static const Donut flavors[MAX_FLAVORS] = {
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 187, 98, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Gingerbread",
+		{191, 119, 59, 255},
+		{255, 255, 255, 255},
+		{191, 119, 59, 255},
 		MAPPED,
 		NOTEXTURE
 	},
@@ -187,6 +277,14 @@ static const Donut flavors[MAX_FLAVORS] = {
 		METAL
 	},
 	{
+		"valinine day",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 0, 255, 255},
+		REFLECTIVE,
+		METAL
+	},
+	{
 		"Gold",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
@@ -227,12 +325,28 @@ static const Donut flavors[MAX_FLAVORS] = {
 		LSPONGE
 	},
 	{
+		"bloop Sponge",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		JSPONGE
+	},
+	{
 		"Holographic",
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		{255, 255, 255, 255},
 		REFLECTIVE,
 		HOLO
+	},
+	{
+		"evil",
+		{255, 0, 0, 255},
+		{255, 255, 255, 255},
+		{255, 0, 0, 255},
+		REFLECTIVE,
+		METAL
 	},
 	{
 		"Fur",
@@ -321,5 +435,78 @@ static const Donut flavors[MAX_FLAVORS] = {
 		{255, 255, 255, 255},
 		MAPPED,
 		LOGO
+	},
+	{
+		"B. Brome",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		REFLECTIVE,
+		CUSTOM
+	},
+	{
+		"The Sludge",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		CUSTOM
+	},
+	{
+		"Shredded DVD",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{167, 189, 201, 255},
+		MAPPED,
+		CUSTOM
+	},
+	{
+		"BruselSprout",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{36, 117, 32, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Wii Blue",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{0, 162, 255, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Soccer Ball",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Basketball",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Baseball",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		NOTEXTURE
+	},
+	{
+		"Tennisball",
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		{255, 255, 255, 255},
+		MAPPED,
+		NOTEXTURE
 	}
+
 };
