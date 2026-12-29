@@ -1,0 +1,33 @@
+# Maintainer: Extrems <extrems@extremscorner.org>
+
+_pkgname=lame
+pkgname="ppc-libmp3${_pkgname}"
+pkgver=4.1
+pkgrel=1
+pkgdesc='A high quality MPEG Audio Layer III (MP3) encoder.'
+arch=('any')
+url='https://lame.sourceforge.net/'
+license=('LGPL-2.0-or-later')
+groups=('ppc-portlibs')
+depends=('devkitPPC' 'ppc-mpg123')
+makedepends=('devkitppc-cmake')
+options=(!strip libtool staticlibs)
+source=("https://downloads.sourceforge.net/sourceforge/lame/${_pkgname}-${pkgver}.tar.gz")
+sha256sums=('9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11')
+
+build() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	source "${DEVKITPRO}/ppcvars.sh"
+	CFLAGS="${CFLAGS/-O2/-O3 -DNDEBUG}"
+	CXXFLAGS="${CXXFLAGS/-O2/-O3 -DNDEBUG}"
+	./configure --prefix="${PORTLIBS_PREFIX}" --host=powerpc-eabi --disable-frontend --disable-hardening
+	make
+}
+
+package() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	source "${DEVKITPRO}/ppcvars.sh"
+	DESTDIR="${pkgdir}" make install
+	rm -r "${pkgdir}${PORTLIBS_PREFIX}/share"
+	install -Dm 644 COPYING -t "${pkgdir}${PORTLIBS_PREFIX}/licenses/${pkgname}"
+}
