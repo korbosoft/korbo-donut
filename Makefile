@@ -1,6 +1,6 @@
 .PHONY: clean gba gamecube wii
 
-VERSION	:= 10.0.0
+VERSION	:= 10.1.0
 
 ifeq ($(strip $(EDITOR)),)
 	EDITOR := vi
