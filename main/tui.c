@@ -450,8 +450,6 @@ void render_playlist_menu(u8 selected) {
 			if (i >= playlist->count) break;
 			if (selected > 0 && i == (selected - 1 + scroll)) {
 				COLOR_SELECTED();
-			} else if (i == donutOptions.songIndex) {
-				COLOR_HIGHLIGHT();
 			} else {
 				COLOR_TEXT();
 			}

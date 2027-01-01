@@ -18,3 +18,4 @@ extern FILE *file_open(const char *filename, const char *mode);
 extern int file_close(FILE *stream);
 extern bool file_exists(const char *filename);
 extern const char *file_basename(const char *filename);
+extern void strip_ext(char *filename);

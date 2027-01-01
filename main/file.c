@@ -142,3 +142,12 @@ const char *file_basename(const char *path) {
 	const char *slash = strrchr(path, '/');
 	return slash ? slash + 1 : path;
 }
+
+void strip_ext(char *filename) {
+	char *end = filename + strlen(filename);
+
+	while (end > filename && *end != '.') { --end; }
+
+	if (end > filename)
+		*end = '\0';
+}

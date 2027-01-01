@@ -199,8 +199,6 @@ int main(int argc, char **argv) {
 					selected = menuSettings[MAIN].defaultItem;
 				} else if (BUTTON_A) {
 					donutOptions.manual = !donutOptions.manual;
-				} else if (BUTTON_B) {
-					music_pause();
 				}
 				break;
 			case OPTIONS:
